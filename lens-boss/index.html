@@ -12,14 +12,17 @@
    PICTURE: the live game screen itself, pixel sprites drawn in code, saturated sky and grass
    COLOUR and TYPE: sky blue #4cb8ff, grass green #5bd04a, sun yellow #ffd23a accent, outline ink #20182e; Noto Sans TC 900 for words, Press Start 2P for numbers
    LAYOUT: one 16:9 screen fit to the window; HUD on top, touch buttons in the bottom corners */
-:root{color-scheme:dark;--ink:#20182e;--sun:#ffd23a;--red:#ff4b3d;--sky:#4cb8ff;--bg:#17123a}
+:root{--vw:min(100vw,calc(100dvh*16/9));color-scheme:dark;--ink:#20182e;--sun:#ffd23a;--red:#ff4b3d;--sky:#4cb8ff;--bg:#17123a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{height:100%;margin:0;background:var(--bg);color:#fff;font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 #app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#view{position:relative;width:min(100%,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9));aspect-ratio:16/9;container-type:inline-size;background:#4cb8ff;box-shadow:0 0 0 4px var(--ink),0 10px 40px #0008;overflow:hidden}
+#view{position:relative;z-index:1;width:min(100%,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9));aspect-ratio:16/9;container-type:inline-size;background:#4cb8ff;box-shadow:0 0 0 4px var(--ink),0 10px 40px #0008;overflow:hidden}
 @media (orientation:portrait){#app{flex-direction:column;justify-content:flex-start;padding-top:max(14px,env(safe-area-inset-top))}#rot{display:block}}
+@media (orientation:portrait){#app{background:var(--bg)!important}}
 #rot{display:none;margin:18px 16px 0;text-align:center;color:#d9d2f5;font-weight:700;font-size:15px}
+@media (orientation:portrait){#rot{display:block}}
 #cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .hide{display:none!important}
 .num{font-family:"Press Start 2P",monospace}
@@ -72,13 +75,13 @@ h2{margin:0;font-weight:900;font-size:clamp(22px,4.6cqw,44px);line-height:1.1;co
 .rev{width:min(100%,720px);text-align:left;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:.5em .9em;font-size:clamp(12px,1.8cqw,15px);margin:0}
 .rev li{margin:.25em 0 .25em 1.1em}.rev .w{color:#c8283a;font-weight:900}.rev .k{color:#1e8a3a;font-weight:900}
 /* touch pad */
-#pad{position:fixed;left:0;right:0;bottom:0;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-.cl{display:flex;gap:12px;align-items:flex-end;pointer-events:auto}
-.tb{width:clamp(58px,9vmin,80px);height:clamp(58px,9vmin,80px);border-radius:50%;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font:900 clamp(13px,2.6vmin,17px) "Noto Sans TC",sans-serif;color:var(--ink);opacity:.86;touch-action:none;cursor:pointer;display:grid;place-items:center;padding:0;line-height:1.1}
+#pad{position:fixed;z-index:2;left:0;right:0;bottom:0;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.cl{display:flex;gap:clamp(10px,calc(var(--vw)*.014),20px);align-items:flex-end;pointer-events:auto}
+.tb{--s:clamp(56px,calc(var(--vw)*.075),112px);width:var(--s);height:var(--s);border-radius:50%;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font:900 clamp(13px,calc(var(--s)*.24),24px) "Noto Sans TC",sans-serif;color:var(--ink);opacity:.86;touch-action:none;cursor:pointer;display:grid;place-items:center;padding:0;line-height:1.1}
 .tb.on{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);opacity:1}
-#bj{background:#7ef07a}#bf{background:#ff9a3a;margin-bottom:clamp(26px,5vmin,44px)}
-#bf small{display:block;font:9px "Press Start 2P",monospace}
-.dp{width:clamp(62px,10vmin,84px);height:clamp(58px,9vmin,80px);border-radius:12px;background:#fff}
+#bj{background:#7ef07a}#bf{background:#ff9a3a;margin-bottom:calc(var(--s)*.5)}
+#bf small{display:block;font:clamp(9px,calc(var(--s)*.13),14px) "Press Start 2P",monospace}
+.dp{width:calc(var(--s)*1.08);border-radius:12px;background:#fff}
 @media (hover:hover) and (pointer:fine){#pad .tb{opacity:.6}}
 @media (prefers-reduced-motion:reduce){#dialog::after{animation:none}}
 </style>
@@ -104,7 +107,7 @@ h2{margin:0;font-weight:900;font-size:clamp(22px,4.6cqw,44px);line-height:1.1;co
    <h1>打趴隱眼大魔王</h1>
    <div class="vs"><canvas id="mh" width="16" height="24"></canvas><b>VS</b><canvas id="mb" width="64" height="64"></canvas></div>
    <div class="lvs" id="lvs"></div>
-   <button class="pbtn go" id="start">開始挑戰</button>
+   <div class="row"><button class="pbtn go" id="start">開始挑戰</button><button class="pbtn" id="fs">全螢幕</button></div>
    <p class="help">撞擊正確答案的磚塊可獲得 <b>5 顆小火球</b>。踩扁或用火球打倒小怪，關卡最後打趴大魔王！<br>
    鍵盤：<kbd>←</kbd><kbd>→</kbd> 移動　<kbd>空白鍵</kbd>/<kbd>↑</kbd> 跳躍　<kbd>X</kbd> 發射火球　｜　手機：左下跳躍與火球，右下方向鍵<br><span id="best"></span></p>
   </div>
@@ -406,6 +409,7 @@ function newGame(lv){
  const qs=shuffle(BANK[lv].slice()).slice(0,L.stations).map(prepQ);
  G=Object.assign(build(L,qs),{L,lv,tset:tileSet(L),hero:{x:-20,y:15*T-22,vx:0,vy:0,w:12,h:22,face:1,on:false,inv:0,coy:0,buf:0,an:0,ctl:false,hp:5},
   ammo:15,score:0,fb:[],shots:[],parts:[],camX:0,t:0,introT:0,log:[],boss:null,arena:false,cp:2,shake:0,time:0,dyingT:0,noAmmoT:0});
+ $('#app').style.background='linear-gradient('+L.sky[0]+' 50%,'+L.ground.d1+' 50%)';
  state='intro';press.J=press.F=0;keys.L=keys.R=keys.J=0;
  ['#menu','#over'].forEach(s=>$(s).classList.add('hide'));
  $('#hud').classList.remove('hide');$('#pad').classList.remove('hide');$('#qbar').classList.add('hide');$('#bossbar').classList.add('hide');
@@ -418,7 +422,7 @@ function hud(){
  $('#ammo').innerHTML='<span class="fbi"></span>'+G.ammo;$('#score').textContent=String(G.score).padStart(6,'0');$('#bfn').textContent=G.ammo;
  $('#bf').style.filter=G.ammo>0?'':'grayscale(1)';
 }
-function toMenu(){state='menu';G=null;menuG=null;['#hud','#pad','#qbar','#bossbar','#dialog','#over'].forEach(s=>$(s).classList.add('hide'));$('#menu').classList.remove('hide');renderMenu()}
+function toMenu(){$('#app').style.background='';state='menu';G=null;menuG=null;['#hud','#pad','#qbar','#bossbar','#dialog','#over'].forEach(s=>$(s).classList.add('hide'));$('#menu').classList.remove('hide');renderMenu()}
 
 /* ===== 物理 ===== */
 function moveBody(b,dt,grav){
@@ -731,9 +735,15 @@ document.querySelectorAll('#pad .tb').forEach(b=>{
  b.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up));
  b.addEventListener('contextmenu',e=>e.preventDefault());
 });
+$('#fs').onclick=async()=>{try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}const e=d.documentElement;await (e.requestFullscreen||e.webkitRequestFullscreen).call(e);try{await screen.orientation.lock('landscape')}catch(_){}}catch(_){toast('這個瀏覽器不支援全螢幕，可以把手機轉成橫向')}};
+const fsUp=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('#fs').textContent=on?'離開全螢幕':'全螢幕'};document.addEventListener('fullscreenchange',fsUp);document.addEventListener('webkitfullscreenchange',fsUp);
 $('#start').onclick=()=>{const L=LEVELS[selLv-1];if(L.open){tone(440,880,.1,'square',.05);newGame(selLv)}};
 $('#back').onclick=toMenu;
 $('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'音效 關':'音效 開'};
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+let lastTap=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTap<350&&!e.target.closest('button'))e.preventDefault();lastTap=n},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());document.addEventListener('contextmenu',e=>e.preventDefault());
 renderMenu();
 if(document.fonts&&document.fonts.load)document.fonts.load('8px "Press Start 2P"').catch(()=>{});
 requestAnimationFrame(loop);
