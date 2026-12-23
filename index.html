@@ -213,6 +213,22 @@ safe-buffer/index.js:
 </div>
 
 <script>
+/* 遊玩人次統計（GoatCounter）。只送出匿名次數；GC_CODE 留空就不會統計。 */
+const countPlay=(()=>{
+ const GC_CODE="lavenderbear",GAME="星際防衛戰";
+ const on=GC_CODE&&location.hostname==="hsin625.github.io";
+ const send=name=>{if(!on)return;try{
+  const u="https://"+GC_CODE+".goatcounter.com/count?"+new URLSearchParams({p:GAME+"-"+name,t:GAME+" "+name,e:"true",ns:"true",b:navigator.webdriver?153:0,rnd:Math.random().toString(36).slice(2,7)});
+  if(!(navigator.sendBeacon&&navigator.sendBeacon(u)))new Image().src=u;
+ }catch(e){}};
+ // 每台裝置（瀏覽器）只在第一次打開時算一次
+ const firstTime=()=>{const k="gc-seen-"+GAME;if(!on||localStorage.getItem(k))return false;localStorage.setItem(k,"1");return true};
+ send("打開");
+ try{if(firstTime())send("新裝置")}catch(e){}
+ return ()=>send("開始玩");
+})();
+</script>
+<script>
 {
 // ---------- Questions (from the lecture handout) ----------
 const QS=[
@@ -374,6 +390,7 @@ function start(){
  enterPlay();
 }
 function enterPlay(){
+ countPlay();
  ["menu","result","lobby","pause"].forEach(id=>$(id).classList.add("hide"));
  $("hud").classList.remove("hide");showPads(true);$("qbox").classList.add("hide");shownQ=-1;
  $("qkeys").textContent=mode==="local2"?"1P 按 1/2/3　2P 按 8/9/0":"按 1/2/3 或點選作答";

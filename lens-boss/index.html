@@ -120,6 +120,22 @@ h2{margin:0;font-weight:900;font-size:clamp(22px,4.6cqw,44px);line-height:1.1;co
  </div>
 </div>
 <script>
+/* 遊玩人次統計（GoatCounter）。只送出匿名次數；GC_CODE 留空就不會統計。 */
+const countPlay=(()=>{
+ const GC_CODE="lavenderbear",GAME="隱眼大魔王";
+ const on=GC_CODE&&location.hostname==="hsin625.github.io";
+ const send=name=>{if(!on)return;try{
+  const u="https://"+GC_CODE+".goatcounter.com/count?"+new URLSearchParams({p:GAME+"-"+name,t:GAME+" "+name,e:"true",ns:"true",b:navigator.webdriver?153:0,rnd:Math.random().toString(36).slice(2,7)});
+  if(!(navigator.sendBeacon&&navigator.sendBeacon(u)))new Image().src=u;
+ }catch(e){}};
+ // 每台裝置（瀏覽器）只在第一次打開時算一次
+ const firstTime=()=>{const k="gc-seen-"+GAME;if(!on||localStorage.getItem(k))return false;localStorage.setItem(k,"1");return true};
+ send("打開");
+ try{if(firstTime())send("新裝置")}catch(e){}
+ return ()=>send("開始玩");
+})();
+</script>
+<script>
 {
 const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
@@ -515,7 +531,7 @@ function win(){
  o.innerHTML='<h2>打趴大魔王！'+esc(G.L.title)+'過關</h2><div class="sum"><div>答對 <span class="num">'+ok+'/'+N+'</span></div><div>用時 <span class="num">'+secs+'s</span></div><div>分數 <span class="num">'+score+'</span></div>'+(score>best?'<div>新紀錄！</div>':'')+'</div>'+
  (wrong.length||miss?'<ol class="rev">'+wrong.map(l=>'<li>'+esc(l.q.q)+'　<span class="w">你選：'+esc(l.mine.t)+'</span>　<span class="k">答案：'+esc(l.right.t)+'</span></li>').join('')+G.stations.filter(s=>s.st!=='done').map(s=>{const r=s.q.opts.find(x=>x.ok);return '<li>'+esc(s.q.q)+'　<span class="w">沒作答</span>　<span class="k">答案：'+esc(r.t)+'</span></li>'}).join('')+'</ol>':'<p class="help">全部答對，太強了！</p>')+
  '<div class="row">'+(G.lv<3?'<button class="pbtn go" id="next">前往'+LEVELS[G.lv].title+'：'+LEVELS[G.lv].topic+'</button>':'')+'<button class="pbtn'+(G.lv<3?'':' go')+'" id="again">再玩一次（題目重新抽）</button><button class="pbtn" id="tomenu">回主選單</button></div>'+(G.lv===3?'<p class="help">三關全部通關，你已經打趴所有隱眼大魔王了！</p>':'');
- $('#again').onclick=()=>newGame(G.lv);$('#tomenu').onclick=toMenu;const nx=$('#next');if(nx)nx.onclick=()=>{selLv=G.lv+1;newGame(selLv)};
+ $('#again').onclick=()=>{countPlay();newGame(G.lv)};$('#tomenu').onclick=toMenu;const nx=$('#next');if(nx)nx.onclick=()=>{selLv=G.lv+1;newGame(selLv)};
 }
 function respawnPrev(){
  const h=G.hero;
@@ -529,7 +545,7 @@ function respawnPrev(){
 function gameOver(){
  state='over';const o=$('#over');o.classList.remove('hide');$('#pad').classList.add('hide');$('#bossbar').classList.add('hide');
  o.innerHTML='<h2>挑戰失敗</h2><p class="help">別灰心，題目會重新抽，再試一次吧！<br>答對 '+G.log.filter(l=>l.ok).length+' 題・分數 '+G.score+'</p><div class="row"><button class="pbtn go" id="again">再試一次</button><button class="pbtn" id="tomenu">回主選單</button></div>';
- $('#again').onclick=()=>newGame(G.lv);$('#tomenu').onclick=toMenu;
+ $('#again').onclick=()=>{countPlay();newGame(G.lv)};$('#tomenu').onclick=toMenu;
 }
 
 /* ===== 更新 ===== */
@@ -737,7 +753,7 @@ document.querySelectorAll('#pad .tb').forEach(b=>{
 });
 $('#fs').onclick=async()=>{try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}const e=d.documentElement;await (e.requestFullscreen||e.webkitRequestFullscreen).call(e);try{await screen.orientation.lock('landscape')}catch(_){}}catch(_){toast('這個瀏覽器不支援全螢幕，可以把手機轉成橫向')}};
 const fsUp=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('#fs').textContent=on?'離開全螢幕':'全螢幕'};document.addEventListener('fullscreenchange',fsUp);document.addEventListener('webkitfullscreenchange',fsUp);
-$('#start').onclick=()=>{const L=LEVELS[selLv-1];if(L.open){tone(440,880,.1,'square',.05);newGame(selLv)}};
+$('#start').onclick=()=>{const L=LEVELS[selLv-1];if(L.open){tone(440,880,.1,'square',.05);countPlay();newGame(selLv)}};
 $('#back').onclick=toMenu;
 $('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'音效 關':'音效 開'};
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
